@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LST Prediction Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        body { background: #f4f6f9; }
+        .card { border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 15px;}
+        #map { height: 400px; border-radius: 10px; }
+        .img-fluid { border-radius: 10px; margin-top: 10px; }
+        .result-box { background: #fff; padding: 15px; border-radius: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container mt-3">
+    <h2 class="text-center mb-4">🌡️ LST Prediction Results</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card result-box">
+                <h5>Predicted LST</h5>
+                <h3>{{ prediction }} °C</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card result-box">
+                <h5>Confidence Score</h5>
+                <h3>{{ confidence }} %</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3 mt-3">
+        <h5>🗺️ Spatial Map</h5>
+        <div id="map"></div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-6">
+            <div class="card p-2">
+                <h6 class="text-center">Spatial Error Map</h6>
+                <img src="{{ error_map }}" class="img-fluid">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-2">
+                <h6 class="text-center">Time-Series Simulation</h6>
+                <img src="{{ timeseries }}" class="img-fluid">
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-3 mt-3">
+        <h6>🛰️ GIS LST Heatmap</h6>
+        <img src="{{ gis_map }}" class="img-fluid">
+    </div>
+
+    <div class="text-center mt-3">
+        <a href="/" class="btn btn-secondary">🔄 Predict Another</a>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([{{ lat }}, {{ lon }}], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    var marker = L.marker([{{ lat }}, {{ lon }}]).addTo(map)
+        .bindPopup("Predicted LST: {{ prediction }} °C")
+        .openPopup();
+
+    var circle = L.circle([{{ lat }}, {{ lon }}], {
+        color: 'red',
+        fillColor: '#f03',
+        fillOpacity: 0.4,
+        radius: 5000
+    }).addTo(map);
+</script>
+</body>
+</html>
